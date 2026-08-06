@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Private, local-first AI code review for Python and JavaScript projects.">
+    <title>LocalLens — AI Code Reviewer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <header class="topbar shell">
+      <a class="brand" href="/" aria-label="LocalLens home">
+        <span class="brand-mark">L</span>
+        <span>LocalLens</span>
+      </a>
+      <div class="privacy-pill"><span></span> Your code stays local</div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow">LOCAL GITHUB COPILOT LITE</div>
+        <h1>Review code with<br><em>signal, not noise.</em></h1>
+        <p class="hero-copy">Find risky patterns, measure complexity, spot duplication, and generate documentation—with an optional local Ollama model.</p>
+        <div class="feature-row" aria-label="Supported capabilities">
+          <span>Python AST</span><span>JavaScript</span><span>Scikit-Learn</span><span>Ollama ready</span>
+        </div>
+      </section>
+
+      <section class="upload-panel" id="upload-panel">
+        <form id="review-form">
+          <label class="drop-zone" id="drop-zone" for="file-input">
+            <input id="file-input" name="files" type="file" accept=".py,.js,.jsx,.mjs,.cjs,.zip" multiple>
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>Drop your project here</strong>
+            <span>or click to choose source files or a ZIP</span>
+            <small>Python and JavaScript · Up to {{ max_upload_mb }} MB</small>
+          </label>
+
+          <div class="selected-files hidden" id="selected-files"></div>
+
+          <div class="review-options">
+            <label class="toggle-row">
+              <span class="toggle-copy">
+                <strong>Enhance with Ollama</strong>
+                <small id="ollama-status">Checking local service…</small>
+              </span>
+              <input id="use-ollama" type="checkbox" role="switch">
+              <span class="toggle" aria-hidden="true"></span>
+            </label>
+            <label class="model-field" for="ollama-model">
+              Model
+              <input id="ollama-model" type="text" value="{{ default_model }}" autocomplete="off">
+            </label>
+            <button class="primary-button" id="review-button" type="submit">
+              <span>Run code review</span><span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="loading-state hidden" id="loading-state" aria-live="polite">
+        <div class="loader"></div>
+        <div><strong>Reviewing your code</strong><span id="loading-copy">Running static analysis…</span></div>
+      </section>
+
+      <section class="error-banner hidden" id="error-banner" role="alert"></section>
+
+      <section class="results hidden" id="results">
+        <div class="results-heading">
+          <div><span class="eyebrow">REVIEW COMPLETE</span><h2>Your code health report</h2></div>
+          <button class="secondary-button" id="export-button" type="button">Export JSON</button>
+        </div>
+
+        <div class="summary-grid" id="summary-grid"></div>
+
+        <div class="report-layout">
+          <aside class="filters" aria-label="Issue filters">
+            <strong>Filter findings</strong>
+            <button class="filter active" data-filter="all"><span>All issues</span><b id="count-all">0</b></button>
+            <button class="filter" data-filter="critical"><span><i class="dot critical"></i>Critical</span><b id="count-critical">0</b></button>
+            <button class="filter" data-filter="high"><span><i class="dot high"></i>High</span><b id="count-high">0</b></button>
+            <button class="filter" data-filter="medium"><span><i class="dot medium"></i>Medium</span><b id="count-medium">0</b></button>
+            <button class="filter" data-filter="low"><span><i class="dot low"></i>Low</span><b id="count-low">0</b></button>
+            <button class="filter" data-filter="info"><span><i class="dot info"></i>Info</span><b id="count-info">0</b></button>
+          </aside>
+
+          <div class="report-content">
+            <nav class="tabs" aria-label="Report sections">
+              <button class="tab active" data-tab="findings">Findings</button>
+              <button class="tab" data-tab="complexity">Complexity</button>
+              <button class="tab" data-tab="similarity">Similarity</button>
+              <button class="tab" data-tab="documentation">Documentation</button>
+              <button class="tab" data-tab="ai-review">AI review</button>
+            </nav>
+            <div class="tab-panel" id="panel-findings"><div class="finding-list" id="finding-list"></div></div>
+            <div class="tab-panel hidden" id="panel-complexity"><div class="metric-list" id="metric-list"></div></div>
+            <div class="tab-panel hidden" id="panel-similarity"><div id="similarity-list"></div></div>
+            <div class="tab-panel hidden" id="panel-documentation"><pre class="prose-output" id="documentation-output"></pre></div>
+            <div class="tab-panel hidden" id="panel-ai-review"><pre class="prose-output" id="ai-output"></pre></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell">Built for private, explainable reviews. No source code is stored.</footer>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  </body>
+</html>
